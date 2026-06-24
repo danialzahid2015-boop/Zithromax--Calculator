@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azithromycin (Zithromax) Calculator</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 450px; width: 100%; }
+        h2 { color: #0056b3; text-align: center; margin-top: 0; border-bottom: 2px solid #0056b3; padding-bottom: 10px; }
+        .info-tag { background: #e7f1ff; color: #0056b3; padding: 8px; border-radius: 5px; font-size: 0.85rem; text-align: center; margin-bottom: 20px; font-weight: bold; }
+        label { display: block; margin: 15px 0 5px; font-weight: bold; color: #333; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        .result-box { margin-top: 20px; padding: 15px; background: #f9f9f9; border-left: 5px solid #0056b3; border-radius: 5px; display: none; }
+        .result-line { margin-bottom: 10px; font-size: 1.1rem; }
+        .highlight { color: #d9534f; font-weight: bold; }
+        .warning-box { background: #fff3cd; color: #856404; padding: 12px; border-radius: 5px; font-size: 0.8rem; margin-top: 20px; border: 1px solid #ffeeba; }
+        .leaf-note { font-size: 0.85rem; color: #666; margin-top: 15px; line-height: 1.4; border-top: 1px dashed #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Zithromax Calculator</h2>
+    <div class="info-tag">Concentration: 200mg / 5mL (40mg/mL)</div>
+
+    <label for="weight">Child's Weight (kg):</label>
+    <input type="number" id="weight" placeholder="Enter weight" step="0.1" oninput="calc()">
+
+    <label for="regimen">Dosing Regimen:</label>
+    <select id="regimen" onchange="calc()">
+        <option value="3day">3-Day Course (10mg/kg/day)</option>
+        <option value="5day">5-Day Course (10mg/kg Day 1, then 5mg/kg)</option>
+    </select>
+
+    <div id="results" class="result-box">
+        <div id="day1" class="result-line"></div>
+        <div id="day2plus" class="result-line"></div>
+        <div style="font-size: 0.9rem; color: #555; margin-top: 10px;">
+            <strong>Total Course Volume:</strong> <span id="totalVol"></span> mL
+        </div>
+    </div>
+
+    <div class="leaf-note">
+        <strong>Leaflet Safety Reminders:</strong>
+        <ul>
+            <li><strong>Reconstitution:</strong> Add exactly 9 mL of water.</li>
+            <li><strong>Discard:</strong> Throw away any leftover syrup after <strong>5 days</strong>.</li>
+            <li><strong>Warning:</strong> Contact doctor immediately if child vomits or shows irritability with feeding (possible IHPS).</li>
+        </ul>
+    </div>
+
+    <div class="warning-box">
+        <strong>Disclaimer:</strong> This is a tool based on general guidelines. 
+        Give the medicine exactly as your doctor has prescribed.
+    </div>
+</div>
+
+<script>
+    function calc() {
+        const weight = parseFloat(document.getElementById('weight').value);
+        const regimen = document.getElementById('regimen').value;
+        const resDiv = document.getElementById('results');
+        
+        // Concentration: 200mg/5ml = 40mg per 1ml
+        const mgPerMl = 40; 
+        const maxDoseMg = 500; // Standard adult max cap
+
+        if (weight > 0) {
+            resDiv.style.display = 'block';
+            
+            // Calculate Day 1 (Always 10mg/kg)
+            let d1Mg = Math.min(weight * 10, maxDoseMg);
+            let d1Ml = (d1Mg / mgPerMl).toFixed(1);
+            
+            document.getElementById('day1').innerHTML = `<strong>Day 1:</strong> <span class="highlight">${d1Ml} mL</span> (${d1Mg.toFixed(0)} mg) once daily`;
+
+            if (regimen === '3day') {
+                document.getElementById('day2plus').innerHTML = `<strong>Days 2 & 3:</strong> Same as Day 1`;
+                document.getElementById('totalVol').innerText = (d1Ml * 3).toFixed(1);
+            } else {
+                let d2Mg = Math.min(weight * 5, maxDoseMg);
+                let d2Ml = (d2Mg / mgPerMl).toFixed(1);
+                document.getElementById('day2plus').innerHTML = `<strong>Days 2 to 5:</strong> <span class="highlight">${d2Ml} mL</span> (${d2Mg.toFixed(0)} mg) once daily`;
+                document.getElementById('totalVol').innerText = (parseFloat(d1Ml) + (parseFloat(d2Ml) * 4)).toFixed(1);
+            }
+        } else {
+            resDiv.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
